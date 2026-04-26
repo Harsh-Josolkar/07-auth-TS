@@ -1,0 +1,14 @@
+pnpm install
+pnpm i express
+pnpm i @types/express -D
+pnpm i @types/node -D
+pnpm install typescript-watch --save-dev / pnpm i tsc-watch
+npx gitignore node
+
+
+scripts
+{
+    "start": "node dist/index.js",
+    "build": "tsc -p .",
+    "dev": "tsc-watch --onSuccess \"node dist/index.js\""
+}
