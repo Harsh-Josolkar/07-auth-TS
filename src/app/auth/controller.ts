@@ -1,0 +1,65 @@
+import type { Request, Response } from 'express';
+import { signUpPayloadModel } from './models.js';
+import { db } from '../../db/index.js';
+import { userTable } from '../../db/schema.js';
+import { eq } from 'drizzle-orm';
+import { createHmac, randomBytes } from 'node:crypto';
+
+class AuthenticationController {
+  public async handleSignUp(req: Request, res: Response) {
+    const validationResult = await signUpPayloadModel.safeParseAsync(req.body);
+
+    if (validationResult.error)
+      return res.status(400).json({
+        message: 'body validation failed',
+        error: validationResult.error.issues,
+      });
+
+    const { email, firstName, lastName, password } = validationResult.data;
+
+    const userEmailCheck = await db
+      .select()
+      .from(userTable)
+      .where(eq(userTable.email, email));
+
+    if (userEmailCheck.length > 0)
+      return res
+        .status(400)
+        .json({
+          error: 'duplicate email entry',
+          message: `user with ${email} already exits`,
+        });
+
+    const salt = randomBytes(32).toString('hex');
+
+    const hash = createHmac('sha256', salt).update(password).digest('hex');
+
+    const [result] = await db
+      .insert(userTable)
+      .values({
+        firstName,
+        LastName: lastName,
+        email,
+        password: hash,
+        salt,
+      })
+      .returning({ id: userTable.id });
+
+    return res.status(201).json({ message: 'User Registered sucessfully,', data: { id: result?.id } })
+  }
+
+  public async handlSignIn(req: Request, res: Response){
+    const validationResult = await signUpPayloadModel.safeParseAsync(req.body);
+
+    if (validationResult.error)
+      return res.status(400).json({
+        message: 'body validation failed',
+        error: validationResult.error,
+      });
+
+    const { email, password } = validationResult.data;
+
+  }
+}
+
+export default AuthenticationController;
