@@ -14,3 +14,14 @@ export const signUpPayloadModel = z.object({
       'Password must include uppercase, lowercase, number, and special character',
     ),
 });
+export const signInPayloadModel = z.object({
+  email: z.email(),
+  password: z
+    .string()
+    .min(8)
+    .max(66)
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/,
+      'Password must include uppercase, lowercase, number, and special character',
+    ),
+});

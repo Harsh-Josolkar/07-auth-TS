@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { signUpPayloadModel } from './models.js';
+import { signUpPayloadModel, signInPayloadModel } from './models.js';
 import { db } from '../../db/index.js';
 import { userTable } from '../../db/schema.js';
 import { eq } from 'drizzle-orm';
@@ -49,16 +49,29 @@ class AuthenticationController {
   }
 
   public async handlSignIn(req: Request, res: Response){
-    const validationResult = await signUpPayloadModel.safeParseAsync(req.body);
+    const validationResult = await signInPayloadModel.safeParseAsync(req.body);
 
     if (validationResult.error)
       return res.status(400).json({
         message: 'body validation failed',
-        error: validationResult.error,
+        error: validationResult.error.issues,
       });
 
     const { email, password } = validationResult.data;
 
+    const [userSelect] = await db.select().from(userTable).where(eq(userTable.email, email))
+
+    if(!userSelect) return res.status(404).json({error: 'User Does not exits', message: `The user with ${email} email does not exits, pleae register`})
+
+    const salt = userSelect.salt!
+
+    const hash = createHmac('sha256', salt).update(password).digest('hex');
+
+    if(userSelect.password !== hash) return res.status(400).json({ message: `Invalid Credentials` })
+
+
+
+    return res.json({ message: "Sign-In Success", data: { token: 1 } })
   }
 }
 
