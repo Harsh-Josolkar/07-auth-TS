@@ -1,5 +1,6 @@
 import express  from "express";
 import AuthenticationController from "./controller.js";
+import { restrictToAuthenticatedUser } from "../middleware/auth.middleware.js";
 
 const authenticationController = new AuthenticationController
 
@@ -13,4 +14,10 @@ authRouter.post(
 authRouter.post(
   '/sign-in',
   authenticationController.handlSignIn.bind(authenticationController),
+);
+
+authRouter.get(
+  '/me',
+  restrictToAuthenticatedUser(),
+  authenticationController.handleMe.bind(authenticationController),
 );

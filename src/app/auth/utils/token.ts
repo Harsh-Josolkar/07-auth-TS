@@ -1,6 +1,6 @@
 import JWT  from "jsonwebtoken";
 
-interface UserTokenPayload{
+export interface UserTokenPayload{
   id: string
 }
 
@@ -17,7 +17,5 @@ export function verifyUserToken(token: string){
     return payload
   }catch(err){
     return null
-  }finally{
-
   }
 }
